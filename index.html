@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 2（メンバー用）：担当章の詳細タイムライン＆映像計画</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            body { background: #ffffff !important; padding: 0 !important; color: #111827 !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-container { box-shadow: none !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .section-card { break-inside: avoid; border: 1px solid #d1d5db !important; margin-bottom: 16px !important; page-break-inside: avoid; }
+            .section-body { display: block !important; }
+            pre, code { white-space: pre-wrap !important; word-break: break-word !important; }
+            table { border-collapse: collapse; width: 100%; font-size: 11px; }
+            th, td { border: 1px solid #9ca3af; padding: 6px; text-align: left; }
+        }
+        .markdown-body table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.875rem; }
+        .markdown-body th, .markdown-body td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; vertical-align: top; }
+        .markdown-body th { background-color: #f3f4f6; font-weight: 700; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin: 6px 0; }
+        .markdown-body ol { list-style-type: decimal; padding-left: 1.5rem; margin: 6px 0; }
+        .markdown-body p { margin: 6px 0; line-height: 1.65; }
+        .markdown-body pre { background: #1f2937; color: #f9fafb; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.8rem; margin: 8px 0; }
+        .markdown-body code { background: #f3f4f6; padding: 2px 4px; border-radius: 4px; font-size: 0.85em; }
+        .markdown-body pre code { background: transparent; padding: 0; color: inherit; }
+        .markdown-body h3 { font-size: 1.05rem; font-weight: 700; margin-top: 14px; margin-bottom: 6px; color: #374151; }
+    </style>
+</head>
+<body class="bg-slate-100 p-4 md:p-8 text-slate-800">
+    <div class="max-w-5xl mx-auto bg-white p-6 md:p-8 rounded-xl shadow-lg print-container">
+
+        <!-- ヘッダー -->
+        <div class="border-b pb-4 mb-6 no-print">
+            <div class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 mb-1">Step 2：メンバー用（個人パート細分化）</div>
+            <h1 class="text-2xl font-bold text-teal-700">担当章 詳細タイムライン＆映像計画 ジェネレーター</h1>
+            <p class="text-sm text-slate-500 mt-1">リーダーからもらった「①【共通データ】」と「②【担当データ】」を貼るだけで、自分の章の中を細かく設計できます。</p>
+        </div>
+
+        <!-- ==================== 1. Step 1からのコピペ（2枠のみ・名称完全一致） ==================== -->
+        <div class="no-print mb-8 bg-teal-50/50 border-2 border-teal-200 rounded-xl p-5">
+            <h2 class="text-base font-bold text-teal-900 mb-3">1. Step 1 から受け取った2つのデータをそのまま貼り付け</h2>
+
+            <div class="space-y-4">
+                <!-- 枠① -->
+                <div class="bg-white border border-indigo-200 rounded-lg p-4">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-xs font-bold">①</span>
+                        <label class="text-sm font-bold text-slate-800">【共通データ】をここに貼り付け</label>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-2">Step 1 の <strong>「2. 【共通データ】」</strong>（基本情報・全体カラー・統一BGM基準・禁則事項など）をそのままコピペしてください。</p>
+                    <textarea id="s1_shared" class="w-full border border-slate-300 p-2.5 rounded-lg h-28 text-xs font-mono" placeholder="Step 1 の「## 2. 【共通データ】」の中身をそのまま貼り付け..."></textarea>
+                </div>
+
+                <!-- 枠② -->
+                <div class="bg-white border border-teal-300 rounded-lg p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-xs font-bold">②</span>
+                            <label class="text-sm font-bold text-slate-800">【担当データ：制作者〇】をここに貼り付け</label>
+                        </div>
+                        <span id="auto_sec_notice" class="text-xs font-bold text-teal-700"></span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-2">Step 1 の <strong>「3. 【担当データ】」の中から自分の分だけ</strong> をそのままコピペしてください。（貼り付けると下の担当尺に自動反映されます）</p>
+                    <textarea id="s1_myblock" oninput="autoDetectMySec()" class="w-full border border-slate-300 p-2.5 rounded-lg h-28 text-xs font-mono" placeholder="Step 1 の「### 【担当データ：制作者〇】」の中身をそのまま貼り付け..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. 個人の詳細設定 ==================== -->
+        <div class="no-print mb-8">
+            <h2 class="text-base font-bold text-slate-800 border-l-4 border-teal-600 pl-2 mb-4">2. 自分の担当章の中をどう細分化・表現するか設定する</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                <div>
+                    <label class="block text-sm font-bold mb-1">自分の担当尺（秒）</label>
+                    <input type="number" id="p_my_sec" min="5" step="5" value="40" class="w-full border border-slate-300 p-2 rounded-lg text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">※枠②から自動読み取り（違えば手で修正OK）</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1">カット割りの細かさ</label>
+                    <select id="p_cut_granularity" class="w-full border border-slate-300 p-2 rounded-lg text-sm bg-white">
+                        <option value="3〜5秒ごとの細かいカット割り（動きにメリハリを出す）">3〜5秒ごと（細かい展開・飽きさせない）</option>
+                        <option value="5〜10秒ごとの中くらいの展開割り（ゆったり見せる）">5〜10秒ごと（余韻・ゆったり展開）</option>
+                        <option value="短い尺を「導入・展開・余韻」の3段階で細かく設計">短い尺を「導入・展開・余韻」の3段階で設計</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1">使用予定ツール</label>
+                    <select id="p_tool" class="w-full border border-slate-300 p-2 rounded-lg text-sm bg-white">
+                        <option value="指定なし（汎用的なモーショングラフィックス表現）">指定なし（汎用的に提案）</option>
+                        <option value="初心者向け・簡易ツール（スライド/パーティクル/基本エフェクト）">初心者・簡易ツール（基本エフェクト中心）</option>
+                        <option value="After Effects / Premiere Pro（2Dモーショングラフィックス）">After Effects / 2Dモーショングラフィックス</option>
+                        <option value="TouchDesigner / 生成系ツール（パーティクル・シェーダー）">TouchDesigner / 生成系・パーティクル</option>
+                        <option value="Blender / 3Dソフト（立体変形・物理シミュレーション）">Blender / 3D・物理シミュレーション</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-bold mb-2">取り入れたい表現技法（複数選択して掛け合わせを提案させる）</label>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs">
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="パーティクル（光の粒・粉塵・火花）"> <span>パーティクル（光の粒）</span></label>
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="ライン・エッジ強調（輪郭をなぞる光）"> <span>ライン・エッジ強調</span></label>
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="流体・煙・インクの広がり"> <span>流体・煙・インク</span></label>
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="幾何学パターン・タイル分割"> <span>幾何学・タイル分割</span></label>
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="シルエット・影絵表現"> <span>シルエット・影絵</span></label>
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="グリッチ・ノイズ・スキャンライン"> <span>グリッチ・スキャンライン</span></label>
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="手描き・イラスト・水墨/水彩風"> <span>手描き・イラスト・水彩</span></label>
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" name="tech" value="立体イリュージョン（崩壊・開閉・奥行き）"> <span>立体イリュージョン</span></label>
+                </div>
+                <input type="text" id="p_tech_custom" class="w-full border border-slate-300 p-2 rounded-lg text-xs mt-2" placeholder="その他の表現アイデア（例：パーティクル＋水面の波紋、切り絵風＋光の帯 など）">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-bold mb-1">カラー展開の方向性</label>
+                    <select id="p_color_plan" class="w-full border border-slate-300 p-2 rounded-lg text-sm bg-white">
+                        <option value="①【共通データ】の全体カラーガイドに準拠しつつ、時間経過による明暗・色の変化を提案">①【共通データ】の全体カラーに準拠（おすすめ）</option>
+                        <option value="単色〜同系色ベースで明度・彩度の変化を重視">単色〜同系色ベース（統一感・静けさ）</option>
+                        <option value="補色・高コントラストで華やかに展開">補色・高コントラスト（華やか・派手目）</option>
+                        <option value="寒色から暖色（または暗から明）へ段階的にグラデーション変化">寒色⇔暖色／暗⇔明へグラデーション変化</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1">色の個人アレンジ希望（任意）</label>
+                    <input type="text" id="p_color_custom" class="w-full border border-slate-300 p-2 rounded-lg text-sm" placeholder="空欄なら①の全体カラーに従います（例：アクセントの金を強めたい）">
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-sm font-bold mb-1">個人のこだわり・試してみたいこと（任意）</label>
+                <textarea id="p_personal_notes" class="w-full border border-slate-300 p-2.5 rounded-lg h-20 text-sm" placeholder="例：後半10秒で一気に視界が開ける感じにしたい、音ハメのタイミングを2箇所作りたい 等"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                <button type="button" onclick="generatePrompt()" class="flex-1 bg-teal-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-teal-700 transition shadow">
+                    詳細計画用メタプロンプトを生成する
+                </button>
+                <button type="button" onclick="fillSample()" class="bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-lg hover:bg-slate-300 transition text-sm">
+                    サンプル入力
+                </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-bold text-slate-800">生成されたメタプロンプト（ChatGPT / Gemini に貼り付け）</span>
+                    <button type="button" onclick="copyToClipboard()" class="bg-teal-600 text-white font-bold py-1.5 px-4 rounded-lg hover:bg-teal-700 text-xs transition shadow-sm">
+                        プロンプトをコピー
+                    </button>
+                </div>
+                <textarea id="output_prompt" class="w-full border border-slate-300 p-3 rounded-lg bg-white h-56 font-mono text-xs leading-relaxed" readonly placeholder="上の「詳細計画用メタプロンプトを生成する」ボタンを押すとここに表示されます"></textarea>
+
+                <div class="mt-4 pt-3 border-t border-slate-200">
+                    <div class="text-xs font-bold text-slate-600 mb-2">AIの回答後にそのまま壁打ちする（1クリックコピー）：</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="copyFollowup('combo')" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg hover:border-teal-400 hover:text-teal-700 font-bold">① 表現の掛け合わせ別案</button>
+                        <button type="button" onclick="copyFollowup('color')" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg hover:border-teal-400 hover:text-teal-700 font-bold">② カラー計画を深掘り</button>
+                        <button type="button" onclick="copyFollowup('sync')" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg hover:border-teal-400 hover:text-teal-700 font-bold">③ 全体とのズレをチェック</button>
+                        <button type="button" onclick="copyFollowup('assets')" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg hover:border-teal-400 hover:text-teal-700 font-bold">④ 制作手順・レイヤーを具体化</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-8 border-slate-300 no-print">
+
+        <!-- ==================== 3. 個人の制作シート整理・PDF化 ==================== -->
+        <div>
+            <div class="no-print mb-6">
+                <h2 class="text-base font-bold text-slate-800 border-l-4 border-teal-600 pl-2 mb-3">3. AIの回答を「個人制作シート」として整理・PDF保存</h2>
+                <textarea id="ai_output_input" class="w-full border border-slate-300 p-3 rounded-lg h-36 font-mono text-xs" placeholder="ChatGPTやGeminiから返ってきた自分の詳細計画をここに貼り付けると、PDF保存しやすい制作シートに整理されます..."></textarea>
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <button type="button" onclick="parseAndRender()" class="bg-teal-600 text-white font-bold py-2 px-5 rounded-lg hover:bg-teal-700 text-sm shadow">
+                        制作シートとして整理する
+                    </button>
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 text-white font-bold py-2 px-5 rounded-lg hover:bg-emerald-700 text-sm shadow">
+                        PDFとして保存 / 印刷
+                    </button>
+                    <button type="button" onclick="downloadMarkdown()" class="bg-slate-200 text-slate-700 font-bold py-2 px-4 rounded-lg hover:bg-slate-300 text-sm">
+                        Markdown (.md) 保存
+                    </button>
+                </div>
+            </div>
+
+            <div class="hidden print-only border-b-2 border-slate-800 pb-3 mb-6">
+                <h1 id="print_doc_title" class="text-2xl font-bold text-slate-900">担当章 詳細映像計画シート</h1>
+                <p id="print_doc_meta" class="text-xs text-slate-600 mt-1"></p>
+            </div>
+
+            <div id="sectionNav" class="flex flex-wrap gap-2 mb-4 no-print"></div>
+            <div id="parsedOutput" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <script>
+        function autoDetectMySec() {
+            const text = document.getElementById('s1_myblock').value;
+            const notice = document.getElementById('auto_sec_notice');
+            if (!text.trim()) {
+                notice.textContent = "";
+                return;
+            }
+            let detected = null;
+            let m = text.match(/(?:担当尺|計|持ち時間[^\n]{0,10})\s*約?\s*(\d+)\s*秒/);
+            if (m) detected = parseInt(m[1], 10);
+            if (!detected) {
+                m = text.match(/(\d+):(\d{2})\s*[〜~\-ー]\s*(\d+):(\d{2})/);
+                if (m) {
+                    const start = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+                    const end = parseInt(m[3], 10) * 60 + parseInt(m[4], 10);
+                    if (end > start) detected = end - start;
+                }
+            }
+            if (!detected) {
+                const lines = text.split(/\r?\n/);
+                for (const line of lines) {
+                    if (/全体/.test(line)) continue;
+                    const lm = line.match(/(\d+)\s*秒/);
+                    if (lm) { detected = parseInt(lm[1], 10); break; }
+                }
+            }
+
+            if (detected && detected >= 5) {
+                document.getElementById('p_my_sec').value = detected;
+                notice.textContent = `✓ 担当尺「${detected}秒」を自動セットしました`;
+            } else {
+                notice.textContent = "";
+            }
+        }
+
+        function fillSample() {
+            document.getElementById('s1_shared').value =
+`## 2. 【共通データ】
+- 基本情報: 冬のカフェ窓辺マッピング ／ 透過フィルム貼りの横長ショーウィンドウ ／ 全体尺120秒
+- 全体カラーガイド: ベース純黒(#000000)、メイン深い藍(#0B1F3A)→琥珀(#D97706)、アクセント黄金(#FBBF24)。暗いベタ塗りは透過で沈むため避ける。
+- 統一BGM基準: 90 BPM / Dマイナー（終盤で平行調Fメジャーへ明るく展開）
+- サーフェイス禁則: 透過フィルムのため細かい文字・細い線画はNG。太めのシルエットと高コントラストな光表現を徹底。
+- つなぎ共通ルール: 章が切り替わる前後2秒は共通の光の粒子を残して自然につなぐ。`;
+
+            document.getElementById('s1_myblock').value =
+`### 【担当データ：制作者B】
+- 担当する章と担当尺: 第2章（0:35〜1:20／担当尺45秒）
+- この章の役割・狙い: 寒々しい冬の夜から、温かいコーヒーの香りと湯気が広がり始める中盤の転換点。
+- 前パートからの引き継ぎ: 青い雪の結晶がゆっくり舞い落ちる静かな第1章から引き継ぐ
+- 次パートへのバトン渡し: 画面全体が暖かな黄金色の光に包まれて第3章（制作者C）へ渡す
+- 演出トーン: テンポは徐々に軽快に、色は寒色から暖色へ変化、抽象的な光と具象モチーフを混ぜる`;
+
+            autoDetectMySec();
+            document.getElementById('p_tool').selectedIndex = 2;
+            document.getElementById('p_color_plan').selectedIndex = 0;
+            document.getElementById('p_color_custom').value = "";
+            document.getElementById('p_tech_custom').value = "湯気の揺らぎ＋光のパーティクルが上昇する感じ";
+            document.getElementById('p_personal_notes').value = "後半15秒で少しだけリズムを変えて、観ている人の視線を引きつけたい。";
+            document.querySelectorAll('input[name="tech"]').forEach(cb => {
+                cb.checked = ["パーティクル（光の粒・粉塵・火花）", "流体・煙・インクの広がり"].includes(cb.value);
+            });
+            generatePrompt();
+        }
+
+        function generatePrompt() {
+            const s1Shared = document.getElementById('s1_shared').value.trim() || "（未入力：高コントラスト・黒背景ベース・視認性重視の原則を適用）";
+            const s1MyBlock = document.getElementById('s1_myblock').value.trim() || "（未入力：担当尺と表現条件をもとに標準的な展開案を作成）";
+            const mySec = Math.max(5, parseInt(document.getElementById('p_my_sec').value, 10) || 40);
+            const cutGranularity = document.getElementById('p_cut_granularity').value;
+            const tool = document.getElementById('p_tool').value;
+            const colorPlan = document.getElementById('p_color_plan').value;
+            const colorCustom = document.getElementById('p_color_custom').value.trim() || "①【共通データ】の全体カラーガイドに従う";
+            const techCustom = document.getElementById('p_tech_custom').value.trim();
+            const personalNotes = document.getElementById('p_personal_notes').value.trim() || "特になし";
+
+            const checkedTechs = Array.from(document.querySelectorAll('input[name="tech"]:checked')).map(cb => cb.value);
+            if (techCustom) checkedTechs.push(techCustom);
+            const techList = checkedTechs.length > 0 ? checkedTechs.join('、') : "指定なし（担当章に合う表現の組み合わせを提案してください）";
+
+            const prompt = `あなたはプロジェクションマッピング制作者の個人パート設計を支える「映像プランニング・アシスタント」です。
+Step 1 で決まった「①【共通データ】」と「②【担当データ】」をもとに、**私が担当する章（${mySec}秒）の内部を細分化**し、詳細イメージコンセプト・カラー計画・表現の掛け合わせ・秒単位のカット割り・レイヤー設計を作成してください。
+
+【最重要前提：全体との整合性 ＆ バイアス防止】
+1. **全体から浮かないこと**: あなたは作品全体を見ていないため、下の「①【共通データ】」と「②【担当データ】」に記載された全体カラー・統一BGM基準・禁則事項・前後パートとのつなぎを絶対に守ってください。
+2. **過度な決め打ち禁止**: 制作者が自分で工夫する余白を残すため、「画面中央の座標に固定」などの極端なレイアウト指定は避け、**表現の掛け合わせ・色の推移・リズム・質感の設計**を中心に提案してください。
+
+========================================
+【① 共通データ（Step 1より：全メンバー共通ルール）】
+${s1Shared}
+
+【② 担当データ（Step 1より：私の担当章）】
+${s1MyBlock}
+========================================
+
+【今回の詳細設計条件（個人設定）】
+- 自分の担当尺: ${mySec}秒
+- カット割りの細かさ: ${cutGranularity}
+- 使用予定ツール・スキル感: ${tool}
+- 取り入れたい表現技法（掛け合わせ候補）: ${techList}
+- カラー展開の方向性: ${colorPlan}
+- 色の個人アレンジ希望: ${colorCustom}
+- 個人のこだわり・試してみたいこと: ${personalNotes}
+
+【出力フォーマット（必ず以下の見出し構造で簡潔に出力すること）】
+
+## 1. 全体との整合性チェック（ズレ防止確認）
+詳細に入る前に、①②から読み取った**「絶対に守るべき制約（全体カラー・統一BGM基準・禁則事項・前後とのつなぎ）」**を3〜4行で箇条書き確認してください。
+
+## 2. 詳細イメージコンセプト ＆ 表現の掛け合わせ案
+- 担当章の核となるビジュアルイメージ（3行以内）
+- **表現技法の掛け合わせアイデア（2〜3案）**: 選んだ技法（${techList}）を軸に、「〇〇（主表現）× △△（補助表現）」の形で、単調にならない映像表現の組み合わせを提案してください。
+
+## 3. カラー計画（時間経過による色の設計）
+- **担当章用パレット**: ①の全体カラーガイドを踏まえたベース・メイン・アクセントの具体的な色味（HEXコード目安付き）
+- **時間軸でのカラー推移**: ${mySec}秒の中で、冒頭→中盤→終盤にかけて色や明るさ（コントラスト）をどう変化させるか。
+
+## 4. 詳細カット割り表（${cutGranularity}）
+${mySec}秒の中を細分化し、同じ動きが続いて冗長にならないよう、変化のきっかけ・色の推移・動きの強弱をMarkdownテーブルで出力してください。
+- カラム構成: [秒数(例:0:00〜0:05)], [カットの役割], [映像表現・技法の掛け合わせ], [色・明るさの変化], [動きのリズム・強弱], [音・SEとの同期ポイント]
+
+## 5. レイヤー構成 ＆ 必要素材（アセット）リスト
+使用予定ツール（${tool}）を踏まえ、実制作に入りやすいレイヤー構造と、事前に用意・作成すべき素材リストを簡潔にまとめてください。
+
+## 6. 壁打ち用の問いかけ ＆ 次の展開メニュー
+- **制作者への問いかけ（3問）**: 表現の方向性や見どころを自分で決めるためのフラットな質問
+- **続けて壁打ちできるメニュー（3案）**: 番号で選ぶだけで次の議論に進める選択肢`;
+
+            document.getElementById('output_prompt').value = prompt;
+        }
+
+        function copyFollowup(type) {
+            const templates = {
+                combo: `今の詳細計画をベースに、表現技法の掛け合わせ（「〇〇 × △△」）を別パターンで3案提案してください。\n※①【共通データ】のカラー・禁則と前後つなぎは維持してください。`,
+                color: `カラー計画について壁打ちしたいです。①【共通データ】の全体カラーガイドや黒浮き・視認性を考慮したうえで、より印象的な色の差し方・明暗差の作り方を提案してください。`,
+                sync: `今の詳細計画が、最初に渡した「①【共通データ】」や「②【担当データ】の前後つなぎ」からズレたり浮いたりしていないか厳しくチェックしてください。`,
+                assets: `このカット割りを実際に作り始めるために、使用ツールに合わせて「どの素材・レイヤーから着手すると効率的か」「つまずきやすいポイントと回避策」を整理してください。`
+            };
+            copyTextString(templates[type], "壁打ち用プロンプトをコピーしました！");
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("output_prompt");
+            if (!copyText.value) { alert("先にメタプロンプトを生成してください。"); return; }
+            copyTextString(copyText.value, "メタプロンプトをクリップボードにコピーしました！");
+        }
+
+        function copyTextString(text, successMsg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => alert(successMsg)).catch(() => fallbackCopyText(text, successMsg));
+            } else {
+                fallbackCopyText(text, successMsg);
+            }
+        }
+
+        function fallbackCopyText(text, successMsg) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            alert(successMsg);
+        }
+
+        // ==================== 個人制作シート整理・PDF化 ====================
+        let parsedSections = [];
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function renderMarkdownSimple(md) {
+            let html = "";
+            const lines = md.split(/\r?\n/);
+            let inCode = false, codeBuffer = [], inTable = false, tableRows = [], inList = false;
+
+            function flushList() { if (inList) { html += "</ul>"; inList = false; } }
+            function flushTable() {
+                if (inTable && tableRows.length > 0) {
+                    html += "<table><thead><tr>";
+                    tableRows[0].forEach(h => { html += "<th>" + formatInline(h) + "</th>"; });
+                    html += "</tr></thead><tbody>";
+                    for (let i = 1; i < tableRows.length; i++) {
+                        if (tableRows[i].every(cell => /^[\s:-]+$/.test(cell))) continue;
+                        html += "<tr>";
+                        tableRows[i].forEach(c => { html += "<td>" + formatInline(c) + "</td>"; });
+                        html += "</tr>";
+                    }
+                    html += "</tbody></table>";
+                    tableRows = []; inTable = false;
+                }
+            }
+            function formatInline(text) {
+                let s = escapeHtml(text);
+                s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+                s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+                return s;
+            }
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (line.trim().startsWith("```")) {
+                    flushList(); flushTable();
+                    if (!inCode) { inCode = true; codeBuffer = []; }
+                    else { inCode = false; html += "<pre><code>" + escapeHtml(codeBuffer.join("\n")) + "</code></pre>"; }
+                    continue;
+                }
+                if (inCode) { codeBuffer.push(line); continue; }
+                if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
+                    flushList(); inTable = true;
+                    tableRows.push(line.trim().slice(1, -1).split("|").map(c => c.trim()));
+                    continue;
+                } else { flushTable(); }
+                if (line.trim().startsWith("### ")) { flushList(); html += "<h3>" + formatInline(line.trim().slice(4)) + "</h3>"; continue; }
+                if (/^\s*[-*]\s+/.test(line)) {
+                    if (!inList) { html += "<ul>"; inList = true; }
+                    html += "<li>" + formatInline(line.replace(/^\s*[-*]\s+/, "")) + "</li>";
+                    continue;
+                } else { flushList(); }
+                if (line.trim() === "") continue;
+                html += "<p>" + formatInline(line) + "</p>";
+            }
+            flushList(); flushTable();
+            if (inCode) html += "<pre><code>" + escapeHtml(codeBuffer.join("\n")) + "</code></pre>";
+            return html;
+        }
+
+        function parseAndRender() {
+            const raw = document.getElementById('ai_output_input').value.trim();
+            if (!raw) { alert("AIの出力テキストを貼り付けてください。"); return; }
+
+            const mySec = document.getElementById('p_my_sec').value || "40";
+            document.getElementById('print_doc_meta').textContent = `担当尺: ${mySec}秒 ／ 作成日: ${new Date().toLocaleDateString('ja-JP')}`;
+
+            const lines = raw.split(/\r?\n/);
+            parsedSections = [];
+            let current = { title: "概要", body: [] };
+
+            lines.forEach(line => {
+                const m = line.match(/^#{1,2}\s+(.+)$/);
+                if (m) {
+                    if (current.body.join("").trim() !== "") parsedSections.push({ title: current.title, body: current.body.join("\n") });
+                    current = { title: m[1].trim(), body: [] };
+                } else {
+                    current.body.push(line);
+                }
+            });
+            if (current.body.join("").trim() !== "") parsedSections.push({ title: current.title, body: current.body.join("\n") });
+
+            renderSections('all');
+        }
+
+        function renderSections(filterIndex) {
+            const nav = document.getElementById('sectionNav');
+            const container = document.getElementById('parsedOutput');
+            nav.innerHTML = "";
+            container.innerHTML = "";
+            if (parsedSections.length === 0) return;
+
+            const allBtn = document.createElement('button');
+            allBtn.type = "button";
+            allBtn.textContent = "すべて表示 (" + parsedSections.length + ")";
+            allBtn.className = filterIndex === 'all'
+                ? "px-3 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white"
+                : "px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300";
+            allBtn.onclick = () => renderSections('all');
+            nav.appendChild(allBtn);
+
+            parsedSections.forEach((sec, idx) => {
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.textContent = sec.title;
+                btn.className = filterIndex === idx
+                    ? "px-3 py-1.5 rounded-full text-xs font-bold bg-teal-600 text-white"
+                    : "px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300";
+                btn.onclick = () => renderSections(idx);
+                nav.appendChild(btn);
+            });
+
+            parsedSections.forEach((sec, idx) => {
+                const isVisible = (filterIndex === 'all' || filterIndex === idx);
+                const card = document.createElement('div');
+                card.className = "section-card border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm " + (isVisible ? "" : "hidden print-only");
+
+                const header = document.createElement('div');
+                header.className = "bg-slate-50 px-5 py-3 border-b border-slate-200 flex items-center justify-between cursor-pointer";
+                header.innerHTML = `<h2 class="text-base font-bold text-teal-800">${escapeHtml(sec.title)}</h2><span class="text-xs text-slate-400 no-print">クリックで開閉</span>`;
+
+                const body = document.createElement('div');
+                body.className = "section-body p-5 text-sm markdown-body";
+                body.innerHTML = renderMarkdownSimple(sec.body);
+                header.onclick = () => body.classList.toggle('hidden');
+
+                card.appendChild(header);
+                card.appendChild(body);
+                container.appendChild(card);
+            });
+        }
+
+        function downloadMarkdown() {
+            const raw = document.getElementById('ai_output_input').value.trim();
+            if (!raw) { alert("保存するテキストがありません。"); return; }
+            const blob = new Blob([raw], { type: "text/markdown;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "mapping_detail_plan.md";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
